@@ -201,6 +201,10 @@ mark.marca{background:linear-gradient(transparent 6%,#FFE58A 6%,#FFE58A 96%,tran
     if(dia.data<HOJE) return {c:"atr", t:"Atrasada"};
     return {c:"hoje", t:"Aberta"};
   }
+  // "Enviado" só quando TODAS as questões do cartão estão feitas e foram enviadas (antes, um envio antigo
+  // deixava "Enviado" mesmo depois de entrarem questões novas).
+  function chipC(env,f,t){ return f===t ? (env?'ok':'pend') : 'hoje' }
+  function chipT(env,f,t){ return f===t ? (env?'Enviado':'Falta enviar') : (f?'Continuar':'Abrir') }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}) }
 
   function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("on")},4200) }
@@ -324,7 +328,7 @@ mark.marca{background:linear-gradient(transparent 6%,#FFE58A 6%,#FFE58A 96%,tran
     var f=feitas();
     return '<button class="card-treino" id="cardTreino"><span class="info"><span class="eyebrow">Exercício complementar</span><br><span class="tit">'+T.titulo+'</span><br>'
       + '<span class="meta">10 questões · sem fazer contas · '+(f?f+' de 10 feitas':'a explicação aparece na hora')+'</span></span>'
-      + '<span class="chip '+(ts.env?'ok':f===10?'pend':'hoje')+'">'+(ts.env?'Enviado':f===10?'Falta enviar':'Abrir')+'</span></button>';
+      + '<span class="chip '+chipC(ts.env,f,10)+'">'+chipT(ts.env,f,10)+'</span></button>';
   }
 
   function statusT(x){
@@ -356,7 +360,7 @@ mark.marca{background:linear-gradient(transparent 6%,#FFE58A 6%,#FFE58A 96%,tran
       html+='<li><button class="dia" data-t="'+x.n+'"><span class="d">'+x.n+'</span><span class="info"><span class="nome">'+x.nome+'</span></span><span class="chip '+s.c+'">'+s.t+'</span></button></li>';
     });
     var f=feitas();
-    html+='</ul><div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+(ts.env?'Enviado em '+new Date(ts.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):f+' de 10 feitas')+'</p>'
+    html+='</ul><div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+f+' de 10 feitas'+(ts.env?' · enviado em '+new Date(ts.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):'')+'</p>'
       + '<button class="btn" id="tenviar"'+(f?'':' disabled')+'>'+(ts.env?'Enviar de novo':'Enviar para o professor')+'</button></div></div>';
     if(PREVIEW) html+='<button class="btn sec" id="tlimpar">Apagar respostas de teste do treino</button>';
     APP.innerHTML=html;
@@ -447,16 +451,16 @@ mark.marca{background:linear-gradient(transparent 6%,#FFE58A 6%,#FFE58A 96%,tran
       + '<div class="instalar'+(deferredInstall?' on':'')+'" id="inst"><button class="btn sec" id="btnInst">Instalar o app no celular</button></div>'
       + '<button class="card-treino" data-ir="PROVA"><span class="info"><span class="eyebrow">Simulado · como na prova</span><br><span class="tit">'+P.titulo+'</span><br>'
       + '<span class="meta">'+P.q.length+' questões · '+(fp?fp+' de '+P.q.length+' respondidas':'responda e envie para o professor')+'</span></span>'
-      + '<span class="chip '+(ps.env?'ok':fp===P.q.length?'pend':'hoje')+'">'+(ps.env?'Enviado':fp===P.q.length?'Falta enviar':'Abrir')+'</span></button>'
+      + '<span class="chip '+chipC(ps.env,fp,P.q.length)+'">'+chipT(ps.env,fp,P.q.length)+'</span></button>'
       + '<button class="card-treino" style="margin-top:12px" data-ir="LEITURA"><span class="info"><span class="eyebrow">Leitura · Verissimo</span><br><span class="tit">Comédias para se ler na escola</span><br>'
       + '<span class="meta">'+L.cronicas.length+' contos · '+L.q.length+' questões · '+(fl?fl+' de '+L.q.length+' feitas':'leia no livro e responda aqui')+'</span></span>'
-      + '<span class="chip '+(ls.env?'ok':fl===L.q.length?'pend':'hoje')+'">'+(ls.env?'Enviado':fl===L.q.length?'Falta enviar':'Abrir')+'</span></button>'
+      + '<span class="chip '+chipC(ls.env,fl,L.q.length)+'">'+chipT(ls.env,fl,L.q.length)+'</span></button>'
       + '<button class="card-treino" style="margin-top:12px" data-ir="TREINO"><span class="info"><span class="eyebrow">Matemática · sem fazer contas</span><br><span class="tit">'+T.titulo+'</span><br>'
       + '<span class="meta">10 questões · '+(ft?ft+' de 10 feitas':'escolha os números certos')+'</span></span>'
-      + '<span class="chip '+(ts.env?'ok':ft===10?'pend':'hoje')+'">'+(ts.env?'Enviado':ft===10?'Falta enviar':'Abrir')+'</span></button>'
+      + '<span class="chip '+chipC(ts.env,ft,10)+'">'+chipT(ts.env,ft,10)+'</span></button>'
       + '<button class="card-treino" style="margin-top:12px" data-ir="CONTA"><span class="info"><span class="eyebrow">Matemática · regra de três</span><br><span class="tit">'+C.titulo+'</span><br>'
       + '<span class="meta">10 questões · '+(fc?fc+' de 10 feitas':'pelo método X')+'</span></span>'
-      + '<span class="chip '+(cs.env?'ok':fc===10?'pend':'hoje')+'">'+(cs.env?'Enviado':fc===10?'Falta enviar':'Abrir')+'</span></button>';
+      + '<span class="chip '+chipC(cs.env,fc,10)+'">'+chipT(cs.env,fc,10)+'</span></button>';
     APP.innerHTML=html;
     APP.querySelectorAll(".card-treino").forEach(function(b){ b.onclick=function(){ location.hash=b.dataset.ir } });
     var bi=document.getElementById("btnInst"); if(bi) bi.onclick=instalar;
@@ -479,7 +483,7 @@ mark.marca{background:linear-gradient(transparent 6%,#FFE58A 6%,#FFE58A 96%,tran
       html+='<li><button class="dia" data-p="'+x.n+'"><span class="d">'+dois(x.n)+'</span><span class="info"><span class="nome">Questão '+dois(x.n)+'</span><br><span class="meta">'+esc(x.area)+'</span></span><span class="chip '+(r?'ok':'hoje')+'">'+(r?'Respondida ('+r+')':'Responder')+'</span></button></li>';
     });
     var f=pfeitas();
-    html+='</ul><div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+(ps.env?'Enviado em '+new Date(ps.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):f+' de '+P.q.length+' respondidas')+'</p>'
+    html+='</ul><div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+f+' de '+P.q.length+' respondidas'+(ps.env?' · enviado em '+new Date(ps.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):'')+'</p>'
       + '<button class="btn" id="penviar"'+(f?'':' disabled')+'>'+(ps.env?'Enviar de novo':'Enviar para o professor')+'</button></div></div>';
     if(PREVIEW) html+='<button class="btn sec" id="plimpar">Apagar respostas de teste da prova</button>';
     APP.innerHTML=html;
@@ -557,7 +561,7 @@ mark.marca{background:linear-gradient(transparent 6%,#FFE58A 6%,#FFE58A 96%,tran
       html+='</ul>';
     });
     var f=lfeitas();
-    html+='<div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+(ls.env?'Enviado em '+new Date(ls.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):f+' de '+L.q.length+' feitas')+'</p>'
+    html+='<div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+f+' de '+L.q.length+' feitas'+(ls.env?' · enviado em '+new Date(ls.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):'')+'</p>'
       + '<button class="btn" id="lenviar"'+(f?'':' disabled')+'>'+(ls.env?'Enviar de novo':'Enviar para o professor')+'</button></div></div>';
     if(PREVIEW) html+='<button class="btn sec" id="llimpar">Apagar respostas de teste da leitura</button>';
     APP.innerHTML=html;
@@ -673,7 +677,7 @@ mark.marca{background:linear-gradient(transparent 6%,#FFE58A 6%,#FFE58A 96%,tran
     });
     html+='</ul>';
     var f=cfeitas();
-    html+='<div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+(cs.env?'Enviado em '+new Date(cs.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):f+' de '+C.q.length+' feitas')+'</p>'
+    html+='<div style="height:24px"></div><div class="barra"><div class="in"><p class="aviso">'+f+' de '+C.q.length+' feitas'+(cs.env?' · enviado em '+new Date(cs.env).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):'')+'</p>'
       + '<button class="btn" id="cenviar"'+(f?'':' disabled')+'>'+(cs.env?'Enviar de novo':'Enviar para o professor')+'</button></div></div>';
     if(PREVIEW) html+='<button class="btn sec" id="climpar">Apagar respostas de teste da conta</button>';
     APP.innerHTML=html;
